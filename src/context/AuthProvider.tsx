@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, ReactNode } from "react";
 import { User } from "@/store/useAuthStore";
 import { initializeAuth, useAuthStore } from "@/store/useAuthStore";
 import { initAddressSync } from "@/store/useAddressStore";
-import LoadingSpinner from "@/app/components/LoadingSpinner";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 type AuthContextType = {
     user: User | null;

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import styles from './TrackOrders.module.css';
-import Navbar from '@/app/components/Navbar';
+import Navbar from '@/components/layout/Navbar';
 
 /* ─── Types ──────────────────────────────────────────────── */
 type OrderStatus = 'delivered' | 'shipped' | 'processing' | 'cancelled' | 'returning';

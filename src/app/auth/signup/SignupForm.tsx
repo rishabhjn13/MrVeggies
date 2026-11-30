@@ -5,7 +5,7 @@ import { useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import heroImage from './speedygrocer-hero.jpg';
 import styles from '../login/page.module.css';
-import AuthHeader from '@/app/components/AuthHeader';
+import AuthHeader from '@/components/layout/AuthHeader';
 import { signUpWithEmail } from '@/lib/auth';
 import { useRouter } from 'next/navigation';
 import type {

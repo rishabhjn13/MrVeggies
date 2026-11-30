@@ -3,14 +3,14 @@
 import Fuse, { IFuseOptions } from 'fuse.js';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
-import Navbar from '../components/Navbar';
-import ProductCard from '../components/ProductCard';
+import Navbar from '../../components/Navbar';
+import ProductCard from '../../components/product/ProductCard';
 import styles from './Search.module.css';
 import { fetchAllProducts } from '@/services/firebase/firestore';
 import { ProductSchema } from '@/types/database';
-import LoadingSpinner from '../components/LoadingSpinner';
+import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { Toaster } from 'react-hot-toast';
-import ProductDetailModal from '../components/ProductDetailModal';
+import ProductDetailModal from '../../components/product/ProductDetailModal';
 
 const ALL_CATEGORIES = 'All';
 

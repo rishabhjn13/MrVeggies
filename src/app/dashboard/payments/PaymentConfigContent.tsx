@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import styles from './PyamentConfig.module.css';
-import Navbar from '@/app/components/Navbar';
+import Navbar from '@/components/layout/Navbar';
 
 /* ─── Types ──────────────────────────────────────────────── */
 type CardNetwork = 'visa' | 'mastercard' | 'amex' | 'rupay';

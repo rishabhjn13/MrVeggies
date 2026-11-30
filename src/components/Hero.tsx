@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import styles from "./Hero.module.css";
-import "../../styles/animations.css";
 import { useRouter } from "next/navigation";
 
 const LIVE_ACTIVITY = [

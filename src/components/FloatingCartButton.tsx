@@ -2,20 +2,14 @@
 
 import React from 'react';
 import styles from './FloatingCartButton.module.css';
+import { useCart } from '@/context/CartContext';
 
-interface FloatingCartButtonProps {
-    itemCount?: number;
-    onClick: () => void;
-}
-
-const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
-    itemCount = 0,
-    onClick,
-}) => {
+const FloatingCartButton: React.FC = () => {
+    const { openCart, getTotalItems } = useCart();
     return (
         <button
             className={styles.floatingCartBtn}
-            onClick={onClick}
+            onClick={openCart}
             aria-label="Open Cart"
         >
             <div className={styles.iconWrapper}>
@@ -36,9 +30,9 @@ const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
                 </svg>
             </div>
 
-            {itemCount > 0 && (
+            {getTotalItems() > 0 && (
                 <div className={styles.badge}>
-                    {itemCount > 99 ? '99+' : itemCount}
+                    {getTotalItems() > 99 ? '99+' : getTotalItems()}
                 </div>
             )}
         </button>

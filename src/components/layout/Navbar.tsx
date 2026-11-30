@@ -3,10 +3,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import styles from "./Navbar.module.css";
-import { cn } from "../../utils/helpers";
+import { cn } from "@/utils/helpers";
 import { useAuthStore } from "@/store/useAuthStore";
 import Image from "next/image";
-import CartSidebar from "./CartSidebar";
+import CartSidebar from "../cart/CartSidebar";
 import { useCart } from "@/context/CartContext";
 import { useCartStore } from "@/store/useCartStore";
 

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast, { Toaster } from 'react-hot-toast';
 import styles from './page.module.css';
-import AuthHeader from '@/app/components/AuthHeader';
+import AuthHeader from '@/components/layout/AuthHeader';
 import { resetPassword, signInWithEmail, signInWithGoogle } from '@/lib/auth';
 
 const REDIRECT_AFTER_LOGIN = '/';

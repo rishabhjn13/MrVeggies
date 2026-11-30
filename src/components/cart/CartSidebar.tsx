@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import styles from './CartSidebar.module.css';
@@ -37,10 +37,13 @@ const CartSidebar: React.FC<CartSidebarProps> = ({ isOpen, onClose }) => {
     const updateQuantity = useCartStore((state) => state.updateQuantity);
     const total = useCartStore((state) => state.total);
 
-    /* Render into document.body so Navbar styles (transform, backdrop-filter,
-       overflow, z-index) can't clip or mis-position the fixed sidebar */
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
+
+    const emptySubscribe = () => () => { };
+    const mounted = useSyncExternalStore(
+        emptySubscribe,
+        () => true,
+        () => false
+    );
 
     /* Close on Escape and lock page scroll while open */
     useEffect(() => {

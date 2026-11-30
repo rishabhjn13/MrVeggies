@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { CartItem } from '@/types/database';
+import { CartItem, ProductSchema } from '@/types/database';
 import { useCartStore } from '@/store/useCartStore';
 
 interface CartContextType {
@@ -10,7 +10,7 @@ interface CartContextType {
     openCart: () => void;
     closeCart: () => void;
     toggleCart: () => void;
-    addToCart: (item: any) => void;
+    addToCart: (item: ProductSchema) => void;
     updateQuantity: (productId: string, quantity: number) => void;
     removeFromCart: (productId: string) => void;
     clearCart: () => void;
@@ -35,12 +35,12 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const closeCart = () => setIsCartOpen(false);
     const toggleCart = () => setIsCartOpen(prev => !prev);
 
-    const addToCart = (newItem: any) => {
+    const addToCart = (newItem: ProductSchema) => {
         addItemStore({
             product_id: newItem.id || newItem.product_id,
-            product_name: newItem.name || newItem.product_name,
-            discounted_price: newItem.price || newItem.discounted_price,
-            actual_price: newItem.actual_price || newItem.price,
+            product_name: newItem.product_name || newItem.product_name,
+            discounted_price: newItem.discounted_price || newItem.discounted_price,
+            actual_price: newItem.actual_price || newItem.actual_price,
             img_link: newItem.img_link || '',
         });
     };

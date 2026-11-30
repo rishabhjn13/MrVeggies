@@ -1,9 +1,8 @@
 'use client';
 
-import React from 'react';
 import styles from './AddressBook.module.css';
-import Navbar from '@/app/components/Navbar';
-import AddressFormModal from '@/app/components/AddressformModal';
+import Navbar from '@/components/layout/Navbar';
+import AddressFormModal from '@/components/ui/AddressFormModal';
 import AddressList from './AddressList';
 import { useAddressBook } from './useAddressBook';
 import { useHasMounted } from '@/hooks/useHasMounted';

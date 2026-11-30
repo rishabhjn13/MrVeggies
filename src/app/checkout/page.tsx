@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import styles from './CheckoutPage.module.css';
-import Navbar from '@/app/components/Navbar';
+import Navbar from '@/components/layout/Navbar';
 import { parsePrice, useCartStore } from '@/store/useCartStore';
 import { useAddressStore, selectDefaultAddress } from '@/store/useAddressStore';
 import type { Address, AddressType } from '@/types/address';
@@ -11,7 +11,6 @@ import type { Address, AddressType } from '@/types/address';
 /* =========================================================
    Types
    ========================================================= */
-type CartLine = ReturnType<typeof useCartStore.getState>['items'][number];
 type Step = 1 | 2 | 3 | 4;
 type DeliveryId = 'instant' | 'scheduled';
 type PayMethod = 'upi' | 'card' | 'cod';
@@ -79,6 +78,7 @@ const fmtExpiry = (v: string) => {
     const d = v.replace(/\D/g, '').slice(0, 4);
     return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
 };
+const makeOrderId = () => `ORD-${Math.floor(10000000 + Math.random() * 90000000)}`;
 /** "Flat 4, Lake View" + optional line 2 on one line */
 const streetLine = (a: Address) => [a.addressLine1, a.addressLine2].filter(Boolean).join(', ');
 
@@ -110,12 +110,14 @@ const Field = ({ id, label, error, children }: { id: string; label: string; erro
 
 /** Product thumbnail with an icon fallback when there is no link or it fails to load */
 const Thumb = ({ src, alt }: { src?: string; alt: string }) => {
-    const [failed, setFailed] = useState(false);
+    const [failedSrc, setFailedSrc] = useState<string | null>(null);
+    const failed = failedSrc === src;
+
     return (
         <div className={styles.thumb}>
             {!src || failed ? <IconBag /> : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+                <img src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedSrc(src)} />
             )}
         </div>
     );
@@ -148,6 +150,8 @@ const Stepper = ({ current, onGo }: { current: Step; onGo: (s: Step) => void }) 
 /* =========================================================
    Main Content
    ========================================================= */
+
+const subscribe = () => () => { };
 const CheckoutContent = () => {
     /* Cart (same store as the sidebar) */
     const items = useCartStore((s) => s.items);
@@ -162,8 +166,7 @@ const CheckoutContent = () => {
     const defaultAddress = useAddressStore(selectDefaultAddress);
 
     /* Avoid an "empty cart" flash while the persisted store rehydrates */
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
+    const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
     const [step, setStep] = useState<Step>(1);
     const headingRef = useRef<HTMLHeadingElement>(null);
@@ -187,6 +190,7 @@ const CheckoutContent = () => {
     const [card, setCard] = useState({ number: '', name: '', expiry: '', cvv: '' });
     const [payErrors, setPayErrors] = useState<Record<string, string>>({});
     const [placing, setPlacing] = useState(false);
+    const [placeError, setPlaceError] = useState('');
 
     /* Step 4 */
     const [order, setOrder] = useState<Order | null>(null);
@@ -197,7 +201,7 @@ const CheckoutContent = () => {
     }, [step]);
 
     /* Selected address: the user's pick, else the default, else the first saved one */
-    const address = addresses.find(a => a.id === addressId) ?? defaultAddress;
+    const address = addresses.find(a => a.id === addressId) ?? defaultAddress ?? addresses[0];
 
     /* Open the form automatically when the user has no saved addresses */
     const formOpen = showForm || (!addressesLoading && addresses.length === 0);
@@ -294,34 +298,42 @@ const CheckoutContent = () => {
     };
 
     const placeOrder = async () => {
+        if (placing) return;
         const e = validatePayment();
         setPayErrors(e);
-        if (Object.keys(e).length || !address) return;
+        if (Object.keys(e).length || !address || items.length === 0) return;
 
         setPlacing(true);
-        // TODO: create the order on the server, recompute prices and stock there,
-        // charge through your payment gateway, and confirm via webhook.
-        await new Promise(r => setTimeout(r, 1200));
+        setPlaceError('');
+        try {
+            // TODO: create the order on the server, recompute prices and stock there,
+            // charge through your payment gateway, and confirm via webhook.
+            await new Promise(r => setTimeout(r, 1200));
 
-        const paymentLabel =
-            method === 'upi' ? `UPI (${upiId.trim()})`
-                : method === 'card' ? `Card ending ${card.number.replace(/\s/g, '').slice(-4)}`
-                    : 'Cash on delivery';
+            const paymentLabel =
+                method === 'upi' ? `UPI (${upiId.trim()})`
+                    : method === 'card' ? `Card ending ${card.number.replace(/\s/g, '').slice(-4)}`
+                        : 'Cash on delivery';
 
-        setOrder({
-            id: `ORD-${Math.floor(10000000 + Math.random() * 90000000)}`,
-            eta: deliveryId === 'instant' ? 'Arriving in about 10 to 15 minutes.' : `Scheduled for ${slot}.`,
-            total: totals.total,
-            itemCount: items.reduce((n, i) => n + i.quantity, 0),
-            paymentLabel,
-            deliveryLabel: deliveryId === 'instant' ? DELIVERY.instant.label : `${DELIVERY.scheduled.label}, ${slot}`,
-            address, // snapshot, so later edits to the address book don't change this order
-        });
-        setPlacing(false);
-        setStep(4);
+            setOrder({
+                id: makeOrderId(),
+                eta: deliveryId === 'instant' ? 'Arriving in about 10 to 15 minutes.' : `Scheduled for ${slot}.`,
+                total: totals.total,
+                itemCount: items.reduce((n, i) => n + i.quantity, 0),
+                paymentLabel,
+                deliveryLabel: deliveryId === 'instant' ? DELIVERY.instant.label : `${DELIVERY.scheduled.label}, ${slot}`,
+                address, // snapshot, so later edits to the address book don't change this order
+            });
+            setCard({ number: '', name: '', expiry: '', cvv: '' }); // don't keep card data in memory
+            setStep(4);
 
-        // Clear the cart only after the order is placed
-        items.forEach(i => removeItem(i.product_id));
+            // Clear the cart only after the order is placed
+            items.forEach(i => removeItem(i.product_id));
+        } catch (err) {
+            setPlaceError(err instanceof Error ? err.message : 'Payment failed. Please try again.');
+        } finally {
+            setPlacing(false);
+        }
     };
 
     /* =====================================================
@@ -653,7 +665,7 @@ const CheckoutContent = () => {
                                     ] as { id: PayMethod; title: string; sub: string }[]).map(m => (
                                         <label key={m.id} className={`${styles.option} ${method === m.id ? styles.optionActive : ''}`}>
                                             <input type="radio" name="pay" className={styles.srOnly}
-                                                checked={method === m.id} onChange={() => { setMethod(m.id); setPayErrors({}); }} />
+                                                checked={method === m.id} onChange={() => { setMethod(m.id); setPayErrors({}); setPlaceError(''); }} />
                                             <span className={styles.radioMark} aria-hidden="true" />
                                             <span className={styles.optionMain}>
                                                 <span className={styles.optionTitle}>{m.title}</span>
@@ -701,6 +713,8 @@ const CheckoutContent = () => {
                                 )}
 
                                 <p className={styles.secureNote}><IconLock /> Payments are processed securely.</p>
+
+                                {placeError && <span className={styles.errorMsg} role="alert">{placeError}</span>}
 
                                 {footer(method === 'cod' ? 'Place order' : `Pay ${inr(totals.total)}`, placeOrder, false, placing)}
                             </div>

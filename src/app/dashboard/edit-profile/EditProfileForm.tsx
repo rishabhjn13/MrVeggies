@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import styles from './EditProfile.module.css';
-import Navbar from '@/app/components/Navbar';
-import Toggle from '@/app/components/Toggle';
+import Navbar from '@/components/layout/Navbar';
+import Toggle from '@/components/ui/Toggle';
 import FormField from './FormField';
 import { useAuthStore } from '@/store/useAuthStore';
 import { updateProfile, type ProfileUpdate } from '@/lib/updateProfile';

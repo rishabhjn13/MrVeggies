@@ -1,3 +1,5 @@
+'use client';
+
 import React from "react";
 import styles from "./CategoryStrip.module.css";
 
@@ -21,11 +23,9 @@ export const CATEGORIES: Category[] = [
     { id: "cleaning", emoji: "🧹", name: "Cleaning", count: "80+" },
 ];
 
-interface CategoryStripProps {
-    onCategoryClick?: (category: Category) => void;
-}
 
-const CategoryStrip: React.FC<CategoryStripProps> = ({ onCategoryClick }) => {
+
+const CategoryStrip: React.FC = () => {
     return (
         <section className={styles.section} id="categories">
             <div className={styles.inner}>
@@ -41,7 +41,7 @@ const CategoryStrip: React.FC<CategoryStripProps> = ({ onCategoryClick }) => {
                             key={cat.id}
                             className={styles.card}
                             role="listitem"
-                            onClick={() => onCategoryClick?.(cat)}
+                            onClick={() => {}}
                             aria-label={`Browse ${cat.name} — ${cat.count} items`}
                         >
                             <span className={styles.emoji} aria-hidden="true">

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import styles from './SecurityPage.module.css';
-import Navbar from '@/app/components/Navbar';
+import Navbar from '@/components/layout/Navbar'
 import { changePassword } from '@/lib/auth';
 
 type TwoFAMethod = 'authenticator' | 'sms' | 'email';

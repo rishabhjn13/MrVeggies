@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { logout } from '@/lib/auth';
 import styles from './Dashboard.module.css';
-import Navbar from '../components/Navbar';
+import Navbar from '../../components/Navbar';
 
 const DashboardContent = () => {
     const router = useRouter();

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import styles from './Support.module.css';
-import Navbar from '@/app/components/Navbar';
+import Navbar from '@/components/layout/Navbar'
 
 /* ─── Types ──────────────────────────────────────────────── */
 type IssueCategory = 'order' | 'payment' | 'product' | 'account' | 'returns' | 'other';

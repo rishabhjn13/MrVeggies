@@ -85,26 +85,30 @@ const a11y = (id: string, error?: string) => ({
     'aria-describedby': error ? `${id}-error` : undefined,
 });
 
-const AddressFormModal: React.FC<AddressFormModalProps> = ({ isOpen, onClose, onSave, initialValues }) => {
+
+const AddressFormModalContent: React.FC<Omit<AddressFormModalProps, 'isOpen'>> = ({
+    onClose,
+    onSave,
+    initialValues,
+}) => {
     const isEditing = !!initialValues;
-    const [form, setForm] = useState<AddressFormData>(EMPTY_FORM);
+    const [form, setForm] = useState<AddressFormData>(() =>
+        initialValues ? toFormData(initialValues) : EMPTY_FORM
+    );
     const [errors, setErrors] = useState<Errors>({});
     const [saving, setSaving] = useState(false);
     const nameRef = useRef<HTMLInputElement>(null);
 
-    // Prefill for edit, or start clean for add, every time the modal opens
+    // Focus first field on open
     useEffect(() => {
-        if (!isOpen) return;
-        setForm(initialValues ? toFormData(initialValues) : EMPTY_FORM);
-        setErrors({});
-        setSaving(false);
         nameRef.current?.focus();
-    }, [isOpen, initialValues]);
+    }, []);
 
-    // While open: close on Escape and lock page scroll
+    // Close on Escape and lock page scroll while open
     useEffect(() => {
-        if (!isOpen) return;
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') onClose();
+        };
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         document.addEventListener('keydown', onKey);
@@ -112,7 +116,7 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({ isOpen, onClose, on
             document.body.style.overflow = previousOverflow;
             document.removeEventListener('keydown', onKey);
         };
-    }, [isOpen, onClose]);
+    }, [onClose]);
 
     const set = <K extends keyof AddressFormData>(key: K, value: AddressFormData[K]) => {
         setForm(prev => ({ ...prev, [key]: value }));
@@ -152,8 +156,6 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({ isOpen, onClose, on
         setSaving(false);
         onClose();
     };
-
-    if (!isOpen) return null;
 
     const title = isEditing ? 'Edit address' : 'Add address';
 
@@ -286,6 +288,22 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({ isOpen, onClose, on
             </aside>
         </div>
     );
+};
+
+const AddressFormModal: React.FC<AddressFormModalProps> = ({ isOpen, onClose, onSave, initialValues }) => {
+    if (!isOpen) return null;
+
+    // Change `initialValues.id` to whatever unique field your `Address` type uses (e.g., `_id` or index fallback)
+    const formKey = initialValues ? `edit-${initialValues.id}` : 'add-new';
+    return (
+        <AddressFormModalContent
+            key={formKey}
+            onClose={onClose}
+            onSave={onSave}
+            initialValues={initialValues}
+        />
+    );
+
 };
 
 export default AddressFormModal;
