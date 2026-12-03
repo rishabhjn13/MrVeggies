@@ -8,9 +8,10 @@
  *   npx tsx scripts/seed-products.ts ./data/products.csv 100
  *   npx tsx scripts/seed-products.ts ./data/products.csv 50 --collection products --dry-run
  *
- * Auth (pick one):
- *   FIREBASE_SERVICE_ACCOUNT=./serviceAccountKey.json   (path to a service account key)
+ * Auth in .env / .env.local (pick one):
+ *   FIREBASE_SERVICE_ACCOUNT=./serviceAccountKey.json
  *   GOOGLE_APPLICATION_CREDENTIALS=./serviceAccountKey.json
+ *   FIREBASE_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}'
  *
  * Install once:
  *   npm i -D firebase-admin csv-parse tsx
@@ -19,18 +20,33 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "csv-parse";
-import { cert, initializeApp } from "firebase-admin/app";
+import {
+  cert,
+  getApps,
+  initializeApp,
+  type ServiceAccount,
+} from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import type { ProductSchema } from "@/types/database";
-
-// Every CSV column is uploaded, so extra columns are allowed on top of ProductSchema
-type ProductDoc = ProductSchema & Record<string, string>;
+import { ProductDoc, toProductDoc } from "@/lib/csv/product-mapper";
 
 const DEFAULT_COLLECTION = "products";
-const BATCH_SIZE = 400; // Firestore allows 500 writes per batch; stay safely under
+const BATCH_SIZE = 400; // Firestore allows 500 writes per batch;
+
+function loadEnvFiles() {
+  if (typeof process.loadEnvFile !== "function") return;
+
+  for (const file of [".env.local", ".env"]) {
+    const fullPath = path.resolve(process.cwd(), file);
+    if (fs.existsSync(fullPath)) {
+      process.loadEnvFile(fullPath);
+    }
+  }
+}
+
+loadEnvFiles();
 
 function printUsageAndExit(message?: string): never {
-  if (message) console.error(`\n✖ ${message}\n`);
+  if (message) console.error(`\n${message}\n`);
   console.error(
     "Usage: npx tsx scripts/seed-products.ts <path-to-csv> <n> [--collection products] [--dry-run]\n",
   );
@@ -67,38 +83,49 @@ function parseArgs() {
   return { csvPath, limit, collection, dryRun };
 }
 
-function initFirestore() {
+function parseServiceAccountFromEnv(): ServiceAccount {
+  const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+  if (rawJson) {
+    const decoded = rawJson.startsWith("{")
+      ? rawJson
+      : Buffer.from(rawJson, "base64").toString("utf8");
+    const parsed = JSON.parse(decoded) as Record<string, unknown>;
+    if (typeof parsed.private_key === "string") {
+      parsed.private_key = parsed.private_key.replace(/\\n/g, "\n");
+    }
+    return parsed as ServiceAccount;
+  }
+
   const keyPath =
-    process.env.FIREBASE_SERVICE_ACCOUNT ??
-    process.env.GOOGLE_APPLICATION_CREDENTIALS;
+    process.env.FIREBASE_SERVICE_ACCOUNT?.trim() ||
+    process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim();
+
   if (!keyPath) {
     console.error(
-      "✖ No credentials. Set FIREBASE_SERVICE_ACCOUNT to your service account key path.",
+      "✖ No credentials found in environment. Set FIREBASE_SERVICE_ACCOUNT, GOOGLE_APPLICATION_CREDENTIALS, or FIREBASE_SERVICE_ACCOUNT_JSON in .env / .env.local.",
     );
     process.exit(1);
   }
-  const serviceAccount = JSON.parse(
-    fs.readFileSync(path.resolve(keyPath), "utf8"),
-  );
-  initializeApp({ credential: cert(serviceAccount) });
-  return getFirestore();
+
+  const resolvedPath = path.isAbsolute(keyPath)
+    ? keyPath
+    : path.resolve(process.cwd(), keyPath);
+
+  if (!fs.existsSync(resolvedPath)) {
+    console.error(`✖ Service account key file not found at: ${resolvedPath}`);
+    process.exit(1);
+  }
+
+  return JSON.parse(fs.readFileSync(resolvedPath, "utf8")) as ServiceAccount;
 }
 
-const clean = (value: unknown) =>
-  value === undefined || value === null ? "" : String(value).trim();
-
-function toProductDoc(row: Record<string, string>): ProductDoc | null {
-  const productId = clean(row.product_id);
-  if (!productId) return null;
-
-  // Upload every CSV column as a trimmed string, so new columns need no code change
-  const fields = Object.fromEntries(
-    Object.entries(row)
-      .filter(([column]) => column.trim() !== "")
-      .map(([column, value]) => [column.trim(), clean(value)]),
-  );
-
-  return { ...fields, id: productId, product_id: productId } as ProductDoc;
+function initFirestore() {
+  const serviceAccount = parseServiceAccountFromEnv();
+  const app =
+    getApps().length > 0
+      ? getApps()[0]
+      : initializeApp({ credential: cert(serviceAccount) });
+  return getFirestore(app);
 }
 
 async function readProducts(csvPath: string, limit: number) {
@@ -149,7 +176,7 @@ async function readProducts(csvPath: string, limit: number) {
 async function main() {
   const { csvPath, limit, collection, dryRun } = parseArgs();
 
-  console.log(`📄 Reading up to ${limit} products from ${csvPath}`);
+  console.log(`Reading up to ${limit} products from ${csvPath}`);
   const { products, rowsRead, skippedInvalid, skippedDuplicates } =
     await readProducts(csvPath, limit);
 
@@ -160,20 +187,20 @@ async function main() {
 
   if (products.length === 0) {
     console.error(
-      '✖ Nothing to upload. Check the CSV has a "product_id" column.',
+      'Nothing to upload. Check the CSV has a "product_id" column.',
     );
     process.exit(1);
   }
 
   if (products.length < limit) {
     console.warn(
-      `⚠ Asked for ${limit} but the CSV only had ${products.length} usable products.`,
+      `Asked for ${limit} but the CSV only had ${products.length} usable products.`,
     );
   }
 
   if (dryRun) {
     console.log(
-      `\n🧪 Dry run: nothing written. First product that would go to "${collection}/${products[0].product_id}":`,
+      `\nDry run: nothing written. First product that would go to "${collection}/${products[0].product_id}":`,
     );
     console.log(products[0]);
     return;
@@ -194,13 +221,13 @@ async function main() {
 
     await batch.commit();
     uploaded += chunk.length;
-    console.log(`⬆ Uploaded ${uploaded}/${products.length}`);
+    console.log(`Uploaded ${uploaded}/${products.length}`);
   }
 
-  console.log(`\n✔ Done. ${uploaded} products written to "${collection}".`);
+  console.log(`\nDone. ${uploaded} products written to "${collection}".`);
 }
 
 main().catch((error) => {
-  console.error("\n✖ Seeding failed:", error);
+  console.error("\nSeeding failed:", error);
   process.exit(1);
 });

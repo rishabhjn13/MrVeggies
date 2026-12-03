@@ -10,7 +10,7 @@ type CartAddInput =
       product_name: string;
       discounted_price: string | number;
       actual_price: string | number;
-      img_link: string;
+      img_link?: string;
     };
 
 interface CartStore {
