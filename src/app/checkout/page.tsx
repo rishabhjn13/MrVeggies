@@ -8,9 +8,6 @@ import { parsePrice, useCartStore } from '@/store/useCartStore';
 import { useAddressStore, selectDefaultAddress } from '@/store/useAddressStore';
 import type { Address, AddressType } from '@/types/address';
 
-/* =========================================================
-   Types
-   ========================================================= */
 type Step = 1 | 2 | 3 | 4;
 type DeliveryId = 'instant' | 'scheduled';
 type PayMethod = 'upi' | 'card' | 'cod';

@@ -2,10 +2,10 @@
 
 import React from 'react';
 import styles from './FloatingCartButton.module.css';
-import { useCart } from '@/context/CartContext';
+import { useCartStore } from '@/store/useCartStore';
 
 const FloatingCartButton: React.FC = () => {
-    const { openCart, getTotalItems } = useCart();
+    const { openCart, items } = useCartStore();
     return (
         <button
             className={styles.floatingCartBtn}
@@ -30,9 +30,9 @@ const FloatingCartButton: React.FC = () => {
                 </svg>
             </div>
 
-            {getTotalItems() > 0 && (
+            {items.length > 0 && (
                 <div className={styles.badge}>
-                    {getTotalItems() > 99 ? '99+' : getTotalItems()}
+                    {items.length > 99 ? '99+' : items.length}
                 </div>
             )}
         </button>

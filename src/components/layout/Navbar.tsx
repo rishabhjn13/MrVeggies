@@ -7,7 +7,6 @@ import { cn } from "@/utils/helpers";
 import { useAuthStore } from "@/store/useAuthStore";
 import Image from "next/image";
 import CartSidebar from "../cart/CartSidebar";
-import { useCart } from "@/context/CartContext";
 import { useCartStore } from "@/store/useCartStore";
 
 const NAV_LINKS = [
@@ -69,7 +68,7 @@ const Navbar: React.FC = () => {
     useEffect(() => { updateAddress(); }, []);
 
     const { items } = useCartStore();
-    const { isCartOpen, openCart, closeCart } = useCart();
+    const { isCartOpen, openCart, closeCart } = useCartStore();
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 20);

@@ -1,31 +1,67 @@
 'use client';
 
-import React from "react";
-import styles from "./CategoryStrip.module.css";
+import React from 'react';
+import {
+    Apple,
+    Baby,
+    Candy,
+    Carrot,
+    Croissant,
+    CupSoda,
+    Drumstick,
+    Flame,
+    IceCreamCone,
+    Milk,
+    PawPrint,
+    Popcorn,
+    ShoppingBasket,
+    Soup,
+    Sparkles,
+    SprayCan,
+    Wheat,
+    type LucideIcon,
+} from 'lucide-react';
+import styles from './CategoryStrip.module.css';
+import generatedCategories from '../../data/categories.json';
 
 export interface Category {
     id: string;
-    emoji: string;
     name: string;
     count: string;
 }
 
-export const CATEGORIES: Category[] = [
-    { id: "vegetables", emoji: "🥦", name: "Vegetables", count: "180+" },
-    { id: "fruits", emoji: "🍎", name: "Fruits", count: "90+" },
-    { id: "dairy", emoji: "🥛", name: "Dairy", count: "60+" },
-    { id: "bakery", emoji: "🍞", name: "Bakery", count: "45+" },
-    { id: "meat", emoji: "🥩", name: "Meat & Fish", count: "70+" },
-    { id: "beverages", emoji: "🧃", name: "Beverages", count: "120+" },
-    { id: "snacks", emoji: "🍫", name: "Snacks", count: "200+" },
-    { id: "personal", emoji: "🧴", name: "Personal Care", count: "150+" },
-    { id: "cooking", emoji: "🍳", name: "Cooking", count: "95+" },
-    { id: "cleaning", emoji: "🧹", name: "Cleaning", count: "80+" },
+export const CATEGORIES: Category[] = generatedCategories;
+
+interface CategoryStripProps {
+    onSelect?: (category: Category) => void;
+}
+
+// First match wins, so keep the more specific rules at the top.
+const ICON_RULES: [RegExp, LucideIcon][] = [
+    [/\bbaby/i, Baby],
+    [/\bpet/i, PawPrint],
+    [/clean|household|detergent/i, SprayCan],
+    [/personal|beauty|hygiene|\bcare\b/i, Sparkles],
+    [/frozen|\bice[ -]?cream/i, IceCreamCone],
+    [/fruit/i, Apple],
+    [/veg(etable|gie)/i, Carrot],
+    [/dairy|\bmilk|\beggs?\b/i, Milk],
+    [/bakery|\bbread|cake/i, Croissant],
+    [/meat|chicken|fish|seafood/i, Drumstick],
+    [/beverage|drink|juice|\btea\b|coffee/i, CupSoda],
+    [/chocolate|sweet|dessert/i, Candy],
+    [/snack|chips|namkeen|biscuit|munch/i, Popcorn],
+    [/instant|noodle|ready/i, Soup],
+    [/masala|spice|\boils?\b|ghee/i, Flame],
+    [/staple|atta|\brice\b|\bdal\b|grain|pulse|flour/i, Wheat],
 ];
 
+const getIcon = (name: string) =>
+    ICON_RULES.find(([pattern]) => pattern.test(name))?.[1] ?? ShoppingBasket;
 
+const TINTS = ['#2e9e5b', '#e8890c', '#d9485f', '#3b7ddd', '#8a5cd1', '#0f9d9a'];
 
-const CategoryStrip: React.FC = () => {
+const CategoryStrip: React.FC<CategoryStripProps> = ({ onSelect }) => {
     return (
         <section className={styles.section} id="categories">
             <div className={styles.inner}>
@@ -35,23 +71,29 @@ const CategoryStrip: React.FC = () => {
                     From snacks to staples, everything in one place.
                 </p>
 
-                <div className={styles.grid} role="list">
-                    {CATEGORIES.map((cat) => (
-                        <button
-                            key={cat.id}
-                            className={styles.card}
-                            role="listitem"
-                            onClick={() => {}}
-                            aria-label={`Browse ${cat.name} — ${cat.count} items`}
-                        >
-                            <span className={styles.emoji} aria-hidden="true">
-                                {cat.emoji}
-                            </span>
-                            <span className={styles.name}>{cat.name}</span>
-                            <span className={styles.count}>{cat.count} items</span>
-                        </button>
-                    ))}
-                </div>
+                <ul className={styles.grid}>
+                    {CATEGORIES.map((cat, index) => {
+                        const Icon = getIcon(cat.name);
+
+                        return (
+                            <li key={cat.id}>
+                                <button
+                                    type="button"
+                                    className={styles.card}
+                                    style={{ '--tint': TINTS[index % TINTS.length] } as React.CSSProperties}
+                                    onClick={() => onSelect?.(cat)}
+                                    aria-label={`Browse ${cat.name}, ${cat.count} items`}
+                                >
+                                    <span className={styles.icon} aria-hidden="true">
+                                        <Icon size="1em" strokeWidth={1.75} />
+                                    </span>
+                                    <span className={styles.name}>{cat.name}</span>
+                                    <span className={styles.count}>{cat.count} items</span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
             </div>
         </section>
     );

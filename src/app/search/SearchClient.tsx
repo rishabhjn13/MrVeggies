@@ -3,7 +3,7 @@
 import Fuse, { IFuseOptions } from 'fuse.js';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
-import Navbar from '../../components/Navbar';
+import Navbar from '@/components/layout/Navbar';
 import ProductCard from '../../components/product/ProductCard';
 import styles from './Search.module.css';
 import { fetchAllProducts } from '@/services/firebase/firestore';

@@ -4,21 +4,8 @@ import React, { useState } from "react";
 import styles from "./Hero.module.css";
 import { useRouter } from "next/navigation";
 
-const LIVE_ACTIVITY = [
-    "Priya just ordered in Koramangala!",
-    "Rahul just ordered in Bandra!",
-    "Sneha just ordered in Powai!",
-];
-
-const DELIVERY_ITEMS = [
-    { emoji: "🥛", name: "Full-fat Milk 1L", price: "₹68" },
-    { emoji: "🥚", name: "Farm Eggs (12)", price: "₹89" },
-    { emoji: "🍌", name: "Bananas 500g", price: "₹35" },
-];
-
 const Hero: React.FC = () => {
     const [searchQuery, setSearchQuery] = useState("");
-    const [activityIndex] = useState(0);
 
     const router = useRouter();
     const handleSearch = (e: React.FormEvent) => {
@@ -77,43 +64,7 @@ const Hero: React.FC = () => {
             </div>
 
             {/* ── Right: Visual ── */}
-            <div className={styles.right} aria-hidden="true">
-                {/* Delivery card */}
-                <div className={`${styles.deliveryCard} animate-float`}>
-                    <div className={styles.cardHeader}>
-                        <div className={styles.cardIcon}>🛵</div>
-                        <div>
-                            <p className={styles.cardTitle}>Order on the way!</p>
-                            <p className={styles.cardSub}>Arrives in ~8 minutes</p>
-                        </div>
-                    </div>
-
-                    <div className={styles.progressBar}>
-                        <div className={styles.progressFill} />
-                    </div>
-
-                    <ul className={styles.itemList}>
-                        {DELIVERY_ITEMS.map((item) => (
-                            <li key={item.name} className={styles.item}>
-                                <span className={styles.itemEmoji}>{item.emoji}</span>
-                                <span className={styles.itemName}>{item.name}</span>
-                                <span className={styles.itemPrice}>{item.price}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-
-                {/* Floating badges */}
-                <div className={`${styles.floatBadge} ${styles.badgeTop} animate-float-slow`}>
-                    <span className={styles.floatDot} />
-                    {LIVE_ACTIVITY[activityIndex]}
-                </div>
-
-                <div className={`${styles.floatBadge} ${styles.badgeBottom} animate-float-delay`}>
-                    <span className={`${styles.floatDot} ${styles.floatDotOrange}`} />
-                    97% on-time delivery
-                </div>
-            </div>
+            <div className={styles.right} aria-hidden="true"></div>
         </section>
     );
 };

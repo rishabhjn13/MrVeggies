@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import styles from './page.module.css';
 import AuthHeader from '@/components/layout/AuthHeader';
 import { resetPassword, signInWithEmail, signInWithGoogle } from '@/lib/auth';
 
 const REDIRECT_AFTER_LOGIN = '/';
+const REDIRECT_DELAY_MS = 350;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 type LoginErrors = {
@@ -16,6 +17,14 @@ type LoginErrors = {
 };
 
 const maskEmail = (email: string) => email.replace(/^(.).*(@.*)$/, '$1***$2');
+
+function getErrorCode(error: unknown): string {
+    if (typeof error === 'object' && error !== null && 'code' in error) {
+        const code = (error as { code?: unknown }).code;
+        if (typeof code === 'string') return code;
+    }
+    return 'unknown';
+}
 
 function getLoginErrorMessage(code: string): string {
     switch (code) {
@@ -49,26 +58,50 @@ function getGoogleErrorMessage(code: string): string {
     }
 }
 
-const getErrorCode = (error: unknown) => (error as { code?: string })?.code ?? 'unknown';
-
 export default function LoginForm() {
     const router = useRouter();
+    const redirectTimerRef = useRef<number | null>(null);
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [rememberDevice, setRememberDevice] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
     const [errors, setErrors] = useState<LoginErrors>({});
     const [formError, setFormError] = useState('');
 
+    useEffect(() => {
+        return () => {
+            if (redirectTimerRef.current !== null) {
+                window.clearTimeout(redirectTimerRef.current);
+            }
+        };
+    }, []);
+
+    const scheduleRedirect = (firstName: string | null | undefined, toastId: string, prefix = 'Welcome back') => {
+        toast.success(firstName ? `${prefix}, ${firstName}!` : `${prefix}!`, {
+            id: toastId,
+            duration: 2000,
+        });
+
+        redirectTimerRef.current = window.setTimeout(() => {
+            router.replace(REDIRECT_AFTER_LOGIN);
+        }, REDIRECT_DELAY_MS);
+    };
+
     const validate = (): LoginErrors => {
         const result: LoginErrors = {};
         const trimmedEmail = email.trim();
 
-        if (!trimmedEmail) result.email = 'Please enter your email address.';
-        else if (!EMAIL_REGEX.test(trimmedEmail)) result.email = 'Enter a valid email like name@example.com.';
+        if (!trimmedEmail) {
+            result.email = 'Please enter your email address.';
+        } else if (!EMAIL_REGEX.test(trimmedEmail)) {
+            result.email = 'Enter a valid email like name@example.com.';
+        }
 
-        if (!password) result.password = 'Please enter your password.';
+        if (!password) {
+            result.password = 'Please enter your password.';
+        }
 
         return result;
     };
@@ -89,35 +122,27 @@ export default function LoginForm() {
         e.preventDefault();
         if (isLoading) return;
 
-        console.log('[Login] Form submitted, running validation...');
         setFormError('');
-
         const validationErrors = validate();
         setErrors(validationErrors);
 
         if (validationErrors.email || validationErrors.password) {
-            console.error('[Login] Validation failed:', validationErrors);
             toast.error(validationErrors.email ?? validationErrors.password ?? 'Please fix the errors.');
             document.getElementById(validationErrors.email ? 'email' : 'password')?.focus();
             return;
         }
 
         const cleanEmail = email.trim().toLowerCase();
-
         setIsLoading(true);
         const toastId = toast.loading('Logging you in...');
 
         try {
-            console.log('[Login] Signing in', maskEmail(cleanEmail), { rememberDevice });
             const credential = await signInWithEmail(cleanEmail, password, rememberDevice);
-            console.log('[Login] Signed in, uid:', credential.user.uid);
-
             const firstName = credential.user.displayName?.split(' ')[0];
-            toast.success(firstName ? `Welcome back, ${firstName}!` : 'Welcome back!', { id: toastId });
-            router.push(REDIRECT_AFTER_LOGIN);
+            scheduleRedirect(firstName, toastId, 'Welcome back');
         } catch (err) {
             const code = getErrorCode(err);
-            console.error('[Login] Firebase login failed:', code, err);
+            console.error('[Login] Firebase login failed:', code);
             const message = getLoginErrorMessage(code);
             setFormError(message);
             toast.error(message, { id: toastId });
@@ -134,17 +159,14 @@ export default function LoginForm() {
 
         try {
             const credential = await signInWithGoogle(rememberDevice);
-            console.log('[Login] Google sign in succeeded, uid:', credential.user.uid);
-
             const firstName = credential.user.displayName?.split(' ')[0];
-            toast.success(firstName ? `Welcome, ${firstName}!` : 'Welcome!', { id: toastId });
-            router.push(REDIRECT_AFTER_LOGIN);
+            scheduleRedirect(firstName, toastId, 'Welcome');
         } catch (err) {
             const code = getErrorCode(err);
-            console.error('[Login] Google sign in failed:', code, err);
+            console.error('[Login] Google sign in failed:', code);
 
             if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-                toast.dismiss(toastId); // user cancelled, not an error
+                toast.dismiss(toastId);
             } else {
                 const message = getGoogleErrorMessage(code);
                 setFormError(message);
@@ -160,7 +182,6 @@ export default function LoginForm() {
         const cleanEmail = email.trim().toLowerCase();
 
         if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
-            console.warn('[Login] Forgot password needs a valid email first.');
             setErrors((prev) => ({ ...prev, email: 'Enter your email above to reset your password.' }));
             toast.error('Enter your email above to reset your password.');
             document.getElementById('email')?.focus();
@@ -170,12 +191,10 @@ export default function LoginForm() {
         const toastId = toast.loading('Sending reset link...');
         try {
             await resetPassword(cleanEmail);
-            console.log('[Login] Password reset email requested for', maskEmail(cleanEmail));
-            // Generic wording so we do not reveal whether an account exists
             toast.success('If an account exists for this email, a reset link is on its way.', { id: toastId });
         } catch (err) {
             const code = getErrorCode(err);
-            console.error('[Login] Password reset failed:', code, err);
+            console.error('[Login] Password reset failed:', code, maskEmail(cleanEmail));
             const message =
                 code === 'auth/too-many-requests'
                     ? 'Too many requests. Please try again later.'
@@ -192,11 +211,9 @@ export default function LoginForm() {
 
     return (
         <div>
-            <Toaster position="top-center" toastOptions={{ duration: 4000 }} />
             <AuthHeader variant="login" />
             <div className={styles.container}>
                 <div className={styles.shell}>
-                    {/* Left showcase panel */}
                     <section className={styles.showcasePanel}>
                         <div className={styles.showcaseContent}>
                             <div className={styles.showcaseLogo}>⚡</div>
@@ -204,13 +221,12 @@ export default function LoginForm() {
                                 Farm-fresh groceries at lightning pace.
                             </h2>
                             <p className={styles.showcaseSubtitle}>
-                                From bakery loaves to fresh dairy & produce, packed and
+                                From bakery loaves to fresh dairy &amp; produce, packed and
                                 dispatched in under 120 seconds.
                             </p>
                         </div>
                     </section>
 
-                    {/* Right login form panel */}
                     <section className={styles.formPanel}>
                         <div className={styles.card}>
                             <div className={styles.header}>
@@ -241,11 +257,12 @@ export default function LoginForm() {
                                             aria-invalid={Boolean(errors.email)}
                                             aria-describedby={errors.email ? 'email-error' : undefined}
                                             disabled={isLoading}
-                                            required
                                         />
                                     </div>
                                     {errors.email && (
-                                        <p className={styles.error} id="email-error" role="alert">{errors.email}</p>
+                                        <p className={styles.error} id="email-error" role="alert">
+                                            {errors.email}
+                                        </p>
                                     )}
                                 </div>
 
@@ -258,7 +275,7 @@ export default function LoginForm() {
                                         <input
                                             id="password"
                                             name="password"
-                                            type="password"
+                                            type={showPassword ? 'text' : 'password'}
                                             autoComplete="current-password"
                                             placeholder="Enter your password"
                                             className={styles.phoneInput}
@@ -267,28 +284,37 @@ export default function LoginForm() {
                                             aria-invalid={Boolean(errors.password)}
                                             aria-describedby={errors.password ? 'password-error' : undefined}
                                             disabled={isLoading}
-                                            required
                                         />
+                                        <button
+                                            type="button"
+                                            className={styles.link}
+                                            onClick={() => setShowPassword((prev) => !prev)}
+                                            disabled={isLoading}
+                                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                        >
+                                            {showPassword ? 'Hide' : 'Show'}
+                                        </button>
                                     </div>
                                     {errors.password && (
-                                        <p className={styles.error} id="password-error" role="alert">{errors.password}</p>
+                                        <p className={styles.error} id="password-error" role="alert">
+                                            {errors.password}
+                                        </p>
                                     )}
-                                    {formError && <p className={styles.error} role="alert">{formError}</p>}
+                                    {formError && (
+                                        <p className={styles.error} role="alert">
+                                            {formError}
+                                        </p>
+                                    )}
                                 </div>
 
                                 <div className={styles.checkboxRow}>
-                                    <label
-                                        className={styles.checkboxLabel}
-                                        htmlFor="rememberDevice"
-                                    >
+                                    <label className={styles.checkboxLabel} htmlFor="rememberDevice">
                                         <input
                                             id="rememberDevice"
                                             type="checkbox"
                                             className={styles.checkbox}
                                             checked={rememberDevice}
-                                            onChange={(e) =>
-                                                setRememberDevice(e.target.checked)
-                                            }
+                                            onChange={(e) => setRememberDevice(e.target.checked)}
                                             disabled={isLoading}
                                         />
                                         Remember this device
@@ -348,10 +374,10 @@ export default function LoginForm() {
 
                             <div className={styles.securityFooter}>
                                 <span className={styles.securityNote}>
-                                    🔒 Secure 256-bit encrypted authentication
+                                    Secure 256-bit encrypted authentication
                                 </span>
-                                <a className={styles.helpLink} href="#support">
-                                    Trouble logging in? Get help ↗
+                                <a className={styles.helpLink} href="/support">
+                                    Trouble logging in? Get help
                                 </a>
                             </div>
 

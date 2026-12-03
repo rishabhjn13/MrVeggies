@@ -4,10 +4,7 @@ import { Montserrat } from 'next/font/google';
 import "./globals.css";
 import "../styles/animations.css";
 import "../styles/components.css";
-
 import { AuthProvider } from "../context/AuthProvider";
-import { CartProvider } from "../context/CartContext";
-import CartInitializer from "@/context/CartInitialiser";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -29,11 +26,7 @@ export default function RootLayout({
     <html lang="en" className={montserrat.variable}>
       <body>
         <AuthProvider>
-          <CartProvider>
-            <CartInitializer>
-              {children}
-            </CartInitializer>
-          </CartProvider>
+          {children}
         </AuthProvider>
       </body>
     </html>

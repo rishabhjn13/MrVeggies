@@ -1,13 +1,13 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
+import { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
 import heroImage from './speedygrocer-hero.jpg';
 import styles from '../login/page.module.css';
 import AuthHeader from '@/components/layout/AuthHeader';
 import { signUpWithEmail } from '@/lib/auth';
-import { useRouter } from 'next/navigation';
 import type {
     SignupFieldName,
     SignupFormErrors,
@@ -25,8 +25,13 @@ import { buildSignupPayload, EMPTY_SIGNUP_VALUES } from '@/lib/auth/signup';
 import { getAuthErrorMessage, getErrorCode } from '@/lib/auth/errors';
 import { maskEmail } from '@/lib/format';
 
+const REDIRECT_AFTER_SIGNUP = '/';
+const REDIRECT_DELAY_MS = 350;
+
 export default function SignupForm() {
     const router = useRouter();
+    const redirectTimerRef = useRef<number | null>(null);
+
     const [values, setValues] = useState<SignupFormValues>(EMPTY_SIGNUP_VALUES);
     const [errors, setErrors] = useState<SignupFormErrors>({});
     const [touched, setTouched] = useState<SignupFormTouched>({});
@@ -34,18 +39,24 @@ export default function SignupForm() {
     const [whatsappConsent, setWhatsappConsent] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
 
+    useEffect(() => {
+        return () => {
+            if (redirectTimerRef.current !== null) {
+                window.clearTimeout(redirectTimerRef.current);
+            }
+        };
+    }, []);
+
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const name = event.target.name as SignupFieldName;
         let value = event.target.value;
 
-        // Keep the mobile field digits-only, max 10
         if (name === 'mobileNumber') {
             value = value.replace(/\D/g, '').slice(0, 10);
         }
 
         setValues((prev) => ({ ...prev, [name]: value }));
 
-        // Once a field has been touched, validate live as the user types
         if (touched[name]) {
             setErrors((prev) => ({ ...prev, [name]: validateSignupField(name, value, showReferral) }));
         }
@@ -67,7 +78,6 @@ export default function SignupForm() {
         setShowReferral((visible) => {
             const next = !visible;
             if (!next) {
-                // Clear the code and its error when the field is removed
                 setValues((prev) => ({ ...prev, referralCode: '' }));
                 setErrors((prev) => ({ ...prev, referralCode: '' }));
                 setTouched((prev) => ({ ...prev, referralCode: false }));
@@ -106,7 +116,6 @@ export default function SignupForm() {
 
         console.log('[Signup] Form submitted, running validation...');
 
-        // Mark everything as touched so all errors show
         setTouched(ALL_SIGNUP_FIELDS_TOUCHED);
 
         const validationErrors = validateSignupForm(values, showReferral);
@@ -140,9 +149,15 @@ export default function SignupForm() {
         try {
             await initiateRequest(payload);
             console.log('[Signup] Signup succeeded for', maskEmail(payload.email));
-            toast.success(`Account created! Welcome, ${payload.fullName.split(' ')[0]}.`, { id: toastId });
-            router.refresh();
-            window.location.href = '/';
+            toast.success(`Account created! Welcome, ${payload.fullName.split(' ')[0]}.`, {
+                id: toastId,
+                duration: 2000,
+            });
+
+            redirectTimerRef.current = window.setTimeout(() => {
+                router.replace(REDIRECT_AFTER_SIGNUP);
+                router.refresh();
+            }, REDIRECT_DELAY_MS);
         } catch (error) {
             console.error('[Signup] Signup request failed:', error);
             if (getErrorCode(error) === 'auth/email-already-in-use') {
@@ -154,7 +169,6 @@ export default function SignupForm() {
                     ? error.message
                     : 'Something went wrong. Please try again.';
             toast.error(message, { id: toastId });
-        } finally {
             setIsLoading(false);
         }
     };
@@ -164,7 +178,6 @@ export default function SignupForm() {
 
     return (
         <>
-            <Toaster position="top-center" toastOptions={{ duration: 4000 }} />
             <AuthHeader variant="register" />
             <main className={styles.container}>
                 <div className={styles.shell}>
@@ -176,7 +189,7 @@ export default function SignupForm() {
                                 Fresh groceries at your door in 10 minutes.
                             </h1>
                             <p className={styles.showcaseSubtitle}>
-                                Join SpeedyGrocer for farm-fresh produce, everyday essentials,
+                                Join MrVeggies for farm-fresh produce, everyday essentials,
                                 and a little more time back in your day.
                             </p>
                             <Image
@@ -189,11 +202,11 @@ export default function SignupForm() {
                             />
                             <div style={{ marginTop: 28, textAlign: 'left' }}>
                                 <p style={{ marginBottom: 14, fontWeight: 700, color: 'var(--c-brand-dark)' }}>
-                                    🎉 Flat ₹100 off your first 3 orders
+                                    Flat ₹100 off your first 3 orders
                                 </p>
-                                <p style={{ marginBottom: 10, color: 'var(--c-muted)' }}>⚡ Delivered in 8-12 minutes</p>
-                                <p style={{ marginBottom: 10, color: 'var(--c-muted)' }}>🏷️ Wholesale prices on 5,000+ essentials</p>
-                                <p style={{ color: 'var(--c-muted)' }}>✓ Quality checked, from farm to doorstep</p>
+                                <p style={{ marginBottom: 10, color: 'var(--c-muted)' }}>Delivered in 8-12 minutes</p>
+                                <p style={{ marginBottom: 10, color: 'var(--c-muted)' }}>Wholesale prices on 5,000+ essentials</p>
+                                <p style={{ color: 'var(--c-muted)' }}>Quality checked, from farm to doorstep</p>
                             </div>
                         </div>
                     </section>
@@ -367,7 +380,7 @@ export default function SignupForm() {
                             </form>
 
                             <div className={styles.securityFooter}>
-                                <span className={styles.securityNote}>🔒 256-bit encrypted and privacy protected</span>
+                                <span className={styles.securityNote}>256-bit encrypted and privacy protected</span>
                             </div>
 
                             <p className={styles.footer}>
