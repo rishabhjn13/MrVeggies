@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
-import { logout } from '@/lib/auth';
+import { logout } from '@/services/auth';
 import styles from './Dashboard.module.css';
 import Navbar from '@/components/layout/Navbar';
 

@@ -6,7 +6,7 @@ import Navbar from '@/components/layout/Navbar';
 import Toggle from '@/components/ui/Toggle';
 import FormField from './FormField';
 import { useAuthStore } from '@/store/useAuthStore';
-import { updateProfile, type ProfileUpdate } from '@/lib/updateProfile';
+import { updateProfile, type ProfileUpdate } from '@/services/profile';
 import { BIO_LIMIT, DEFAULT_AVATAR_URL, GENDER_OPTIONS } from '@/lib/constants/profile';
 import toast, { Toaster } from 'react-hot-toast';
 import Image from 'next/image';

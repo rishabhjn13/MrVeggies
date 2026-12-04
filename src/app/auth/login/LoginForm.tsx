@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import styles from './page.module.css';
 import AuthHeader from '@/components/layout/AuthHeader';
-import { resetPassword, signInWithEmail, signInWithGoogle } from '@/lib/auth';
+import { resetPassword, signInWithEmail, signInWithGoogle } from '@/services/auth';
 
 const REDIRECT_AFTER_LOGIN = '/';
 const REDIRECT_DELAY_MS = 350;

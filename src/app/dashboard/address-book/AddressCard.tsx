@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import styles from './AddressBook.module.css';
-import { formatAddressLines } from '@/lib/address';
+import { formatAddressLines } from '@/lib/formatAddress';
 import type { Address } from '@/types/address';
 
 interface AddressCardProps {

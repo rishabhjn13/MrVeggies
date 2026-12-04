@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import heroImage from './speedygrocer-hero.jpg';
 import styles from '../login/page.module.css';
 import AuthHeader from '@/components/layout/AuthHeader';
-import { signUpWithEmail } from '@/lib/auth';
+import { signUpWithEmail } from '@/services/auth';
 import type {
     SignupFieldName,
     SignupFormErrors,
