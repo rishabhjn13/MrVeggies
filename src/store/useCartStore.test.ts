@@ -6,7 +6,7 @@ const { fetchUserCartMock, saveUserCartMock } = vi.hoisted(() => ({
   saveUserCartMock: vi.fn(),
 }));
 
-vi.mock("@/lib/cartService", () => ({
+vi.mock("@/services/cart", () => ({
   fetchUserCart: fetchUserCartMock,
   saveUserCart: saveUserCartMock,
 }));

@@ -1,4 +1,4 @@
-import { fetchUserCart, saveUserCart } from "@/lib/cartService";
+import { fetchUserCart, saveUserCart } from "@/services/cart";
 import { CartItem, ProductSchema } from "@/types/database";
 import { create } from "zustand";
 

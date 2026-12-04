@@ -10,5 +10,4 @@ export const GENDER_OPTIONS = [
   { value: "other", label: "Other" },
 ] as const;
 
-/** Derived from the options above, so the two can't drift apart. */
 export type Gender = (typeof GENDER_OPTIONS)[number]["value"];
