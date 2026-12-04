@@ -29,7 +29,7 @@ const productConverter: FirestoreDataConverter<ProductSchema> = {
 // 2. Collection Reference
 const productsRef = collection(db, "products").withConverter(productConverter);
 
-/** --- CRUD FUNCTIONS --- **/  
+/** --- CRUD FUNCTIONS --- **/
 
 // WRITE
 export const createProduct = async (product: ProductSchema) => {
@@ -62,13 +62,13 @@ export const deleteProduct = async (productId: string) => {
 /** --- SPECIALIZED FUNCTIONS --- **/
 
 // READ N ENTRIES
-export const read_n = async (n: number) => {
+export const getProductsLimit = async (n: number) => {
   const q = query(productsRef, limit(n));
   const querySnapshot = await getDocs(q);
   return querySnapshot.docs.map((doc) => doc.data());
 };
 
-export const read_query = async (productTitle: string) => {
+export const searchProductsByName = async (productTitle: string) => {
   const q = query(
     productsRef,
     where("product_name", ">=", productTitle),
