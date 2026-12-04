@@ -15,13 +15,13 @@ Live Hosted - [MrVeggies Store](https://mr-veggies.vercel.app/)
 ### Screenshots
 
 Home Page
-![Home Page](./public/screenshots/1.png)
+![Home Page](./docs/screenshots/1.png)
 Product Listing Page
-![Product Listing](./public/screenshots/4.png)
+![Product Listing](./docs/screenshots/4.png)
 Getting Started Page
-![Shopping Cart](./public/screenshots/6.png)
+![Shopping Cart](./docs/screenshots/6.png)
 User Dashboard Page
-![User Dashboard](./public/screenshots/5.png)
+![User Dashboard](./docs/screenshots/5.png)
 
 ### Technologies Used
 
