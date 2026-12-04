@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProductSchema } from "@/types/database";
+import type { ProductSchema } from "@/types/cart";
 
 const {
   collectionMock,

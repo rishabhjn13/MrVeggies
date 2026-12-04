@@ -14,7 +14,7 @@ import {
   DocumentData,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import { ProductSchema } from "@/types/database";
+import { ProductSchema } from "@/types/cart";
 
 // 1. The Data Converter
 const productConverter: FirestoreDataConverter<ProductSchema> = {

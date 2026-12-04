@@ -7,10 +7,12 @@ import Navbar from '@/components/layout/Navbar';
 import ProductCard from '../../components/product/ProductCard';
 import styles from './Search.module.css';
 import { fetchAllProducts } from '@/services/firebase/firestore';
-import { ProductSchema } from '@/types/database';
+import { ProductSchema } from '@/types/cart';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
-import { Toaster } from 'react-hot-toast';
 import ProductDetailModal from '../../components/product/ProductDetailModal';
+import { formatCategory, getPrice, getRating, getTopCategory, renderStars } from '@/utils/helpers';
+import { Toaster } from 'react-hot-toast';
+
 
 const ALL_CATEGORIES = 'All';
 
@@ -33,35 +35,6 @@ const FUSE_OPTIONS: IFuseOptions<ProductSchema> = {
     includeScore: true,
     minMatchCharLength: 1,
 };
-
-/** "₹1,099", "4.2", "64%" -> 1099, 4.2, 64. Returns NaN when there is no number. */
-function parseNumber(value: string | number | null | undefined): number {
-    if (value === null || value === undefined) return NaN;
-    const cleaned = String(value).replace(/[^0-9.]/g, '');
-    return cleaned ? Number(cleaned) : NaN;
-}
-
-const getPrice = (p: ProductSchema) => parseNumber(p.discounted_price);
-
-/** Missing or unparsable ratings count as 0 */
-const getRating = (p: ProductSchema) => {
-    const rating = parseNumber(p.rating);
-    return Number.isNaN(rating) ? 0 : rating;
-};
-
-/** "Computers&Accessories|Cables|USBCables" -> "Computers&Accessories" (top-level category) */
-const getTopCategory = (category: string) => category?.split('|')[0]?.trim() ?? '';
-
-/** "Computers&Accessories" -> "Computers & Accessories", "HomeImprovement" -> "Home Improvement" */
-const formatCategory = (category: string) =>
-    category.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s*&\s*/g, ' & ');
-
-function renderStars(rating: number): string {
-    const full = Math.floor(rating);
-    const half = rating % 1 >= 0.5;
-    const empty = 5 - full - (half ? 1 : 0);
-    return '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(empty);
-}
 
 export default function SearchClient() {
     const router = useRouter();

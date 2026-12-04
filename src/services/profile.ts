@@ -1,7 +1,7 @@
 import { useAuthStore } from "@/store/useAuthStore";
 import { doc, setDoc } from "firebase/firestore";
 import { db } from "@/services/firebase/firebase";
-import type { Gender } from "@/lib/constants/profile";
+import type { Gender } from "@/lib/configs/profile";
 
 export type ProfileUpdate = {
   displayName?: string;

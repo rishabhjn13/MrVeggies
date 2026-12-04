@@ -2,7 +2,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { create } from "zustand";
 import { auth, db } from "../services/firebase/firebase";
 import { doc, getDoc } from "@firebase/firestore";
-import type { Gender } from '@/lib/constants/profile';
+import type { Gender } from '@/lib/configs/profile';
 
 export type { Gender };
 export interface User {

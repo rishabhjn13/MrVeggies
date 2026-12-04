@@ -7,7 +7,7 @@ import Toggle from '@/components/ui/Toggle';
 import FormField from './FormField';
 import { useAuthStore } from '@/store/useAuthStore';
 import { updateProfile, type ProfileUpdate } from '@/services/profile';
-import { BIO_LIMIT, DEFAULT_AVATAR_URL, GENDER_OPTIONS } from '@/lib/constants/profile';
+import { BIO_LIMIT, DEFAULT_AVATAR_URL, GENDER_OPTIONS } from '@/lib/configs/profile';
 import toast, { Toaster } from 'react-hot-toast';
 import Image from 'next/image';
 import PhotoUrlModal from './PhotoUrlModal';

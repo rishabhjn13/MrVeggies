@@ -15,7 +15,33 @@ import {
   pluralize,
   sleep,
   truncate,
+  parseNumber,
+  renderStars,
+  getPrice,
+  getRating,
+  getTopCategory,
+  formatCategory,
 } from "./helpers";
+import type { ProductSchema } from "@/types/cart";
+const sampleProduct: ProductSchema = {
+  id: "id-1",
+  product_id: "p-1",
+  product_name: "Fresh Tomatoes",
+  category: "FreshProduce|Vegetables|CherryTomatoes",
+  discounted_price: "₹1,099",
+  actual_price: "₹1,499",
+  discount_percentage: "27%",
+  rating: "4.4",
+  rating_count: "850",
+  about_product: "Farm fresh tomatoes",
+  img_link: "https://example.com/tomatoes.jpg",
+  product_link: "https://example.com/p/tomatoes",
+  user_id: "u1",
+  user_name: "Aarav",
+  review_id: "r1",
+  review_title: "Good",
+  review_content: "Fresh and crisp",
+};
 
 describe("cn", () => {
   it("joins truthy class names and filters out falsy values", () => {
@@ -37,6 +63,61 @@ describe("discountPercent", () => {
   it("calculates rounded percentage discount", () => {
     expect(discountPercent(200, 150)).toBe(25);
     expect(discountPercent(100, 66)).toBe(34);
+  });
+});
+describe("parseNumber", () => {
+  it("extracts numbers from formatted strings and numbers, returning NaN when none exist", () => {
+    expect(parseNumber("₹1,099")).toBe(1099);
+    expect(parseNumber("4.2")).toBe(4.2);
+    expect(parseNumber("64%")).toBe(64);
+    expect(parseNumber(250)).toBe(250);
+    expect(parseNumber(null)).toBeNaN();
+    expect(parseNumber(undefined)).toBeNaN();
+    expect(parseNumber("")).toBeNaN();
+    expect(parseNumber("no digits")).toBeNaN();
+  });
+});
+
+describe("renderStars", () => {
+  it("renders full, half, and empty stars for ratings", () => {
+    expect(renderStars(5)).toBe("★★★★★");
+    expect(renderStars(0)).toBe("☆☆☆☆☆");
+    expect(renderStars(4.5)).toBe("★★★★½");
+    expect(renderStars(3.2)).toBe("★★★☆☆");
+  });
+});
+describe("getPrice", () => {
+  it("parses discounted_price into a numeric value", () => {
+    expect(getPrice(sampleProduct)).toBe(1099);
+    expect(getPrice({ ...sampleProduct, discounted_price: "N/A" })).toBeNaN();
+  });
+});
+
+describe("getRating", () => {
+  it("returns parsed rating or 0 when missing or unparsable", () => {
+    expect(getRating(sampleProduct)).toBe(4.4);
+    expect(getRating({ ...sampleProduct, rating: "Not rated" })).toBe(0);
+    expect(getRating({ ...sampleProduct, rating: "" })).toBe(0);
+  });
+});
+
+describe("getTopCategory", () => {
+  it("extracts and trims the first pipe-delimited category segment", () => {
+    expect(getTopCategory("Computers&Accessories|Cables|USBCables")).toBe(
+      "Computers&Accessories",
+    );
+    expect(getTopCategory("  Produce | Vegetables ")).toBe("Produce");
+    expect(getTopCategory("")).toBe("");
+  });
+});
+
+describe("formatCategory", () => {
+  it("inserts spaces in camelCase and pads ampersands", () => {
+    expect(formatCategory("Computers&Accessories")).toBe(
+      "Computers & Accessories",
+    );
+    expect(formatCategory("HomeImprovement")).toBe("Home Improvement");
+    expect(formatCategory("USBCables")).toBe("USBCables");
   });
 });
 

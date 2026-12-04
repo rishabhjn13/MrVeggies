@@ -1,6 +1,6 @@
 import { db } from "@/services/firebase/firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { CartItem } from "@/types/database";
+import { CartItem } from "@/types/cart";
 
 export async function fetchUserCart(userId: string): Promise<CartItem[]> {
   if (!userId) return [];

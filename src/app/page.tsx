@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     images: '', // To be filled later
     description: 'Browse fresh vegetables, fruits, and daily products delivered in minutes.',
     siteName: 'MrVeggies'
-  },
+  }, 
 };
 export default function Page() {
   return <HomeClient />;

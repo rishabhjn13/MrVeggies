@@ -1,5 +1,5 @@
 import { fetchUserCart, saveUserCart } from "@/services/cart";
-import { CartItem, ProductSchema } from "@/types/database";
+import { CartItem, ProductSchema } from "@/types/cart";
 import { create } from "zustand";
 
 type CartAddInput =

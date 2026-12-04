@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CartItem } from "@/types/database";
+import type { CartItem } from "@/types/cart";
 
 const { fetchUserCartMock, saveUserCartMock } = vi.hoisted(() => ({
   fetchUserCartMock: vi.fn(),

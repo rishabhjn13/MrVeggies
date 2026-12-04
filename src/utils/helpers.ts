@@ -1,3 +1,5 @@
+import { ProductSchema } from "@/types/cart";
+
 /** Joins class names, filtering out falsy values */
 export function cn(...classes: (string | undefined | null | false)[]): string {
   return classes.filter(Boolean).join(" ");
@@ -13,6 +15,40 @@ export function discountPercent(original: number, sale: number): number {
   return Math.round(((original - sale) / original) * 100);
 }
 
+/** "₹1,099", "4.2", "64%" -> 1099, 4.2, 64. Returns NaN when there is no number. */
+export function parseNumber(value: string | number | null | undefined): number {
+  if (value === null || value === undefined) return NaN;
+  const cleaned = String(value).replace(/[^0-9.]/g, "");
+  return cleaned ? Number(cleaned) : NaN;
+}
+
+export function renderStars(rating: number): string {
+  const full = Math.floor(rating);
+  const half = rating % 1 >= 0.5;
+  const empty = 5 - full - (half ? 1 : 0);
+  return "★".repeat(full) + (half ? "½" : "") + "☆".repeat(empty);
+}
+export function getPrice(p: ProductSchema): number {
+  return parseNumber(p.discounted_price);
+}
+
+/** Missing or unparsable ratings count as 0 */
+export function getRating(p: ProductSchema): number {
+  const rating = parseNumber(p.rating);
+  return Number.isNaN(rating) ? 0 : rating;
+}
+
+/** "Computers&Accessories|Cables|USBCables" -> "Computers&Accessories" (top-level category) */
+export function getTopCategory(category: string): string {
+  return category?.split("|")[0]?.trim() ?? "";
+}
+
+/** "Computers&Accessories" -> "Computers & Accessories", "HomeImprovement" -> "Home Improvement" */
+export function formatCategory(category: string): string {
+  return category
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/\s*&\s*/g, " & ");
+}
 /** Clamp a number between min and max */
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);

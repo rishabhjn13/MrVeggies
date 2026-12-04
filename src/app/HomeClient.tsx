@@ -13,7 +13,7 @@ export default function HomeClient() {
         <>
             <Navbar />
             <main>
-                <FloatingCartButton/>
+                <FloatingCartButton />
                 <Hero />
                 <CategoryStrip />
                 <DealsSection />

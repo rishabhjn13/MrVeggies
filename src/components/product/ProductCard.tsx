@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import styles from './ProductCard.module.css';
-import { ProductSchema } from '../../types/database';
+import { ProductSchema } from '../../types/cart';
 import { useCartStore } from '@/store/useCartStore';
 
 interface ProductCardProps {
