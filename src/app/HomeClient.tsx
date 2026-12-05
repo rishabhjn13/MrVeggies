@@ -1,27 +1,78 @@
-import AppBanner from "@/components/layout/AppBanner";
-import CategoryStrip from "@/components/Category";
-import DealsSection from "@/components/product/DealsSection";
-import FloatingCartButton from "@/components/FloatingCartButton";
-import Footer from "@/components/layout/Footer";
-import Hero from "@/components/Hero";
-import HowItWorks from "@/components/HowItWorks";
-import Navbar from "@/components/layout/Navbar";
+'use client';
 
-export default function HomeClient() {
+import React, { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Toaster } from 'react-hot-toast';
+import type { ProductSchema } from '@/types/cart';
+import { fetchAllProducts } from '@/services/firebase/firestore';
+import { getRating, parseNumber } from '@/utils/helpers';
+import ProductDetailModal from '@/components/product/ProductDetailModal';
+import Hero from '@/components/Hero';
+import CategoryStrip, { type Category } from '@/components/Category';
+import TopProducts, { type ProductsStatus } from '@/components/TopProducts';
+import Navbar from '@/components/layout/Navbar';
+
+const TOP_COUNT = 5;
+
+/** Rating weighted by review volume, so a 5.0 with one review doesn't beat a 4.7 with thousands. */
+const scoreProduct = (p: ProductSchema) => {
+    const count = parseNumber(p.rating_count);
+    return getRating(p) * Math.log10((Number.isNaN(count) ? 0 : count) + 1);
+};
+
+const HomeContent = () => {
+    const router = useRouter();
+    const [products, setProducts] = useState<ProductSchema[]>([]);
+    const [status, setStatus] = useState<ProductsStatus>('loading');
+    const [selected, setSelected] = useState<ProductSchema | null>(null);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        fetchAllProducts()
+            .then((data) => {
+                if (cancelled) return;
+                setProducts(data);
+                setStatus('ready');
+            })
+            .catch((err) => {
+                console.error('Failed to load products', err);
+                if (!cancelled) setStatus('error');
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const topProducts = useMemo(() => {
+        const seen = new Set<string>();
+
+        return products
+            .filter((p) => {
+                if (!p.img_link || seen.has(p.product_id)) return false;
+                seen.add(p.product_id);
+                return true;
+            })
+            .sort((a, b) => scoreProduct(b) - scoreProduct(a))
+            .slice(0, TOP_COUNT);
+    }, [products]);
+
+    const handleSelectCategory = (category: Category) => {
+        router.push(`/search?q=${encodeURIComponent(category.name)}`);
+    };
 
     return (
         <>
             <Navbar />
-            <main>
-                <FloatingCartButton />
-                <Hero />
-                <CategoryStrip />
-                <DealsSection />
-                <HowItWorks />
-                <AppBanner />
-            </main>
+            <Hero products={products} />
+            <CategoryStrip variant="compact" onSelect={handleSelectCategory} />
+            <TopProducts products={topProducts} status={status} onOpen={setSelected} />
 
-            <Footer />
+            <ProductDetailModal product={selected} onClose={() => setSelected(null)} />
+            <Toaster />
         </>
     );
-}
+};
+
+export default HomeContent;
