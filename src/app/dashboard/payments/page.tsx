@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import PaymentConfigContent from './PaymentConfigContent';
 
 export const metadata: Metadata = {
-    title: 'Payment Methods - MrVeggies',
-    description: 'Add or remove your saved cards and manage payment preferences on MrVeggies',
+    title: 'Payment Methods - CrewBasket',
+    description: 'Add or remove your saved cards and manage payment preferences on CrewBasket',
 };
 
 export default function PaymentsPage() {

@@ -31,18 +31,35 @@ describe("AuthHeader", () => {
         cleanup();
     });
 
+    it("renders a banner with a labelled navigation landmark", () => {
+        const { container } = render(<AuthHeader />);
+        const view = within(container);
+
+        expect(view.getByRole("banner")).toBeInTheDocument();
+        expect(
+            view.getByRole("navigation", { name: /authentication/i }),
+        ).toBeInTheDocument();
+    });
+
+    it("renders the brand link to the home page", () => {
+        const { container } = render(<AuthHeader />);
+        const view = within(container);
+
+        const brand = view.getByRole("link", { name: /CrewBasket home/i });
+        expect(brand).toHaveAttribute("href", "/");
+        expect(within(brand).getByText(/CrewBasket/i)).toBeInTheDocument();
+    });
+
     it("renders login mode by default and links to signup", () => {
         const { container } = render(<AuthHeader />);
         const view = within(container);
 
-        expect(
-            view.getByRole("link", { name: /mrveggies home/i }),
-        ).toHaveAttribute("href", "/");
         expect(view.getByText(/don't have an account\?/i)).toBeInTheDocument();
         expect(view.getByRole("link", { name: /sign up/i })).toHaveAttribute(
             "href",
             "/auth/signup",
         );
+        expect(view.getByText("Secure sign in")).toBeInTheDocument();
     });
 
     it("infers register mode when pathname starts with /auth/signup", () => {
@@ -55,6 +72,38 @@ describe("AuthHeader", () => {
             "href",
             "/auth/login",
         );
+        expect(view.getByText("Secure sign up")).toBeInTheDocument();
+    });
+
+    it("treats nested signup routes as register mode", () => {
+        mockPathname = "/auth/signup/verify-email";
+        const { container } = render(<AuthHeader />);
+        const view = within(container);
+
+        expect(view.getByText(/already have an account\?/i)).toBeInTheDocument();
+        expect(view.getByRole("link", { name: /log in/i })).toBeInTheDocument();
+    });
+
+    it.each([
+        ["a null pathname", null],
+        ["an unrelated pathname", "/"],
+    ])("falls back to login mode for %s", (_label, pathname) => {
+        mockPathname = pathname;
+        const { container } = render(<AuthHeader />);
+        const view = within(container);
+
+        expect(view.getByText(/don't have an account\?/i)).toBeInTheDocument();
+        expect(view.getByRole("link", { name: /sign up/i })).toHaveAttribute(
+            "href",
+            "/auth/signup",
+        );
+    });
+
+    it("only shows the link for the opposite mode", () => {
+        const { container } = render(<AuthHeader />);
+        const view = within(container);
+
+        expect(view.queryByRole("link", { name: /log in/i })).not.toBeInTheDocument();
     });
 
     it("lets explicit variant prop override the current pathname", () => {

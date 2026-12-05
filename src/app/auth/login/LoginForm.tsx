@@ -1,8 +1,28 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
+import {
+    Apple,
+    ArrowRight,
+    Carrot,
+    Croissant,
+    Eye,
+    EyeOff,
+    Leaf,
+    Loader2,
+    Lock,
+    Mail,
+    Milk,
+    Package,
+    ShieldCheck,
+    ShoppingBasket,
+    Timer,
+    Zap,
+    type LucideIcon,
+} from 'lucide-react';
 import styles from './page.module.css';
 import AuthHeader from '@/components/layout/AuthHeader';
 import { resetPassword, signInWithEmail, signInWithGoogle } from '@/services/auth';
@@ -15,6 +35,25 @@ type LoginErrors = {
     email?: string;
     password?: string;
 };
+
+const FEATURES: { Icon: LucideIcon; label: string }[] = [
+    { Icon: Timer, label: '10-minute doorstep delivery' },
+    { Icon: Package, label: 'Packed and dispatched in under 120 seconds' },
+    { Icon: Leaf, label: 'Farm-fresh produce, bakery & dairy' },
+];
+
+const SHOWCASE_CHIPS: {
+    Icon: LucideIcon;
+    x: string;
+    y: string;
+    rot: string;
+    delay: string;
+}[] = [
+    { Icon: Apple, x: '8%', y: '10%', rot: '-10deg', delay: '0s' },
+    { Icon: Carrot, x: '82%', y: '8%', rot: '8deg', delay: '0.8s' },
+    { Icon: Milk, x: '10%', y: '84%', rot: '7deg', delay: '1.6s' },
+    { Icon: Croissant, x: '80%', y: '82%', rot: '-8deg', delay: '0.4s' },
+];
 
 const maskEmail = (email: string) => email.replace(/^(.).*(@.*)$/, '$1***$2');
 
@@ -207,16 +246,39 @@ export default function LoginForm() {
         }
     };
 
-    const fieldBorder = (hasError?: string) => (hasError ? { borderColor: '#dc2626' } : undefined);
+    const fieldClass = (error?: string) =>
+        error ? `${styles.phoneField} ${styles.fieldError}` : styles.phoneField;
 
     return (
-        <div>
+        <div className={styles.page}>
             <AuthHeader variant="login" />
             <div className={styles.container}>
                 <div className={styles.shell}>
+                    {/* ── Showcase ── */}
                     <section className={styles.showcasePanel}>
+                        <div className={styles.showcaseDecor} aria-hidden="true">
+                            {SHOWCASE_CHIPS.map(({ Icon, x, y, rot, delay }, i) => (
+                                <div
+                                    key={i}
+                                    className={styles.showcaseChip}
+                                    style={
+                                        {
+                                            '--x': x,
+                                            '--y': y,
+                                            '--rot': rot,
+                                            '--delay': delay,
+                                        } as React.CSSProperties
+                                    }
+                                >
+                                    <Icon size={22} strokeWidth={1.9} />
+                                </div>
+                            ))}
+                        </div>
+
                         <div className={styles.showcaseContent}>
-                            <div className={styles.showcaseLogo}>⚡</div>
+                            <div className={styles.showcaseLogo} aria-hidden="true">
+                                <Zap size={30} strokeWidth={2.2} />
+                            </div>
                             <h2 className={styles.showcaseTitle}>
                                 Farm-fresh groceries at lightning pace.
                             </h2>
@@ -224,13 +286,27 @@ export default function LoginForm() {
                                 From bakery loaves to fresh dairy &amp; produce, packed and
                                 dispatched in under 120 seconds.
                             </p>
+
+                            <ul className={styles.featureList} role="list">
+                                {FEATURES.map(({ Icon, label }) => (
+                                    <li key={label} className={styles.feature}>
+                                        <span className={styles.featureIcon}>
+                                            <Icon size={17} strokeWidth={2.2} />
+                                        </span>
+                                        {label}
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
                     </section>
 
+                    {/* ── Form ── */}
                     <section className={styles.formPanel}>
                         <div className={styles.card}>
                             <div className={styles.header}>
-                                <div className={styles.logo}>🛒</div>
+                                <div className={styles.logo} aria-hidden="true">
+                                    <ShoppingBasket size={28} strokeWidth={2.2} />
+                                </div>
                                 <h1 className={styles.title}>Welcome Back</h1>
                                 <p className={styles.subtitle}>
                                     Login to access your saved addresses, past orders, and
@@ -244,7 +320,8 @@ export default function LoginForm() {
                                         Email Address
                                     </label>
 
-                                    <div className={styles.phoneField} style={fieldBorder(errors.email)}>
+                                    <div className={fieldClass(errors.email)}>
+                                        <Mail className={styles.fieldIcon} size={18} strokeWidth={2.2} aria-hidden="true" />
                                         <input
                                             id="email"
                                             name="email"
@@ -271,7 +348,8 @@ export default function LoginForm() {
                                         Password
                                     </label>
 
-                                    <div className={styles.phoneField} style={fieldBorder(errors.password)}>
+                                    <div className={fieldClass(errors.password)}>
+                                        <Lock className={styles.fieldIcon} size={18} strokeWidth={2.2} aria-hidden="true" />
                                         <input
                                             id="password"
                                             name="password"
@@ -287,12 +365,16 @@ export default function LoginForm() {
                                         />
                                         <button
                                             type="button"
-                                            className={styles.link}
+                                            className={styles.iconToggle}
                                             onClick={() => setShowPassword((prev) => !prev)}
                                             disabled={isLoading}
                                             aria-label={showPassword ? 'Hide password' : 'Show password'}
                                         >
-                                            {showPassword ? 'Hide' : 'Show'}
+                                            {showPassword ? (
+                                                <EyeOff size={18} strokeWidth={2.2} />
+                                            ) : (
+                                                <Eye size={18} strokeWidth={2.2} />
+                                            )}
                                         </button>
                                     </div>
                                     {errors.password && (
@@ -334,22 +416,31 @@ export default function LoginForm() {
                                     className={styles.submitBtn}
                                     disabled={isLoading}
                                 >
-                                    {isLoading ? 'Logging in...' : 'Log In'}
+                                    {isLoading ? (
+                                        <>
+                                            <Loader2 className={styles.spin} size={18} strokeWidth={2.4} />
+                                            Logging in...
+                                        </>
+                                    ) : (
+                                        <>
+                                            Log In
+                                            <ArrowRight size={18} strokeWidth={2.4} />
+                                        </>
+                                    )}
                                 </button>
                             </form>
 
                             <div className={styles.divider}>or quick login with</div>
 
-                            <div className={styles.providerGrid}>
+                            <div className={`${styles.providerGrid} ${styles.providerGridSingle}`}>
                                 <button
                                     type="button"
                                     className={styles.googleBtn}
                                     onClick={handleGoogleLogin}
                                     disabled={isLoading}
-                                    style={{ width: '100%' }}
                                 >
                                     <span className={styles.googleIcon}>
-                                        <svg viewBox="0 0 24 24">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
                                             <path
                                                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
                                                 fill="#4285F4"
@@ -374,15 +465,16 @@ export default function LoginForm() {
 
                             <div className={styles.securityFooter}>
                                 <span className={styles.securityNote}>
+                                    <ShieldCheck size={15} strokeWidth={2.3} aria-hidden="true" />
                                     Secure 256-bit encrypted authentication
                                 </span>
-                                <a className={styles.helpLink} href="/support">
+                                <Link className={styles.helpLink} href="/support">
                                     Trouble logging in? Get help
-                                </a>
+                                </Link>
                             </div>
 
                             <p className={styles.footer}>
-                                Don&apos;t have an account? <a href="/auth/signup">Sign up</a>
+                                Don&apos;t have an account? <Link href="/auth/signup">Sign up</Link>
                             </p>
                         </div>
                     </section>

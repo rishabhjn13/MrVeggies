@@ -32,7 +32,7 @@ describe("Footer", () => {
         const view = within(container);
 
         expect(
-            view.getByRole("link", { name: /mrveggies home/i }),
+            view.getByRole("link", { name: /CrewBasket home/i }),
         ).toHaveAttribute("href", "/");
         expect(
             view.getByText(
@@ -122,7 +122,7 @@ describe("Footer", () => {
 
         expect(
             view.getByText(
-                "© 2026 MrVeggies Technologies Pvt. Ltd. All rights reserved.",
+                "© 2026 CrewBasket Technologies Pvt. Ltd. All rights reserved.",
             ),
         ).toBeInTheDocument();
         expect(view.getByText(/in india/i)).toBeInTheDocument();

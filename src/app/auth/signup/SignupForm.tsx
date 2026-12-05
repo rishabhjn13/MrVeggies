@@ -189,7 +189,7 @@ export default function SignupForm() {
                                 Fresh groceries at your door in 10 minutes.
                             </h1>
                             <p className={styles.showcaseSubtitle}>
-                                Join MrVeggies for farm-fresh produce, everyday essentials,
+                                Join CrewBasket for farm-fresh produce, everyday essentials,
                                 and a little more time back in your day.
                             </p>
                             <Image

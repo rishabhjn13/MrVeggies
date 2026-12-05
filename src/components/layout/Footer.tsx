@@ -94,7 +94,7 @@ const Footer: React.FC = () => {
 
                 {/* ── Brand column ── */}
                 <div className={styles.brandCol}>
-                    <Link href="/" className={styles.logo} aria-label="MrVeggies home">
+                    <Link href="/" className={styles.logo} aria-label="CrewBasket home">
                         <span className={styles.logoMark}>M</span>
                         <span className={styles.logoText}>
                             rVeggies<span className={styles.logoDot}>.</span>
@@ -154,7 +154,7 @@ const Footer: React.FC = () => {
             <div className={styles.bottomBar}>
                 <div className={styles.bottomInner}>
                     <p className={styles.copy}>
-                        © {year} MrVeggies Technologies Pvt. Ltd. All rights reserved.
+                        © {year} CrewBasket Technologies Pvt. Ltd. All rights reserved.
                     </p>
                     <div className={styles.bottomRight}>
                         <span className={styles.madeWith}>

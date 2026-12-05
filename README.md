@@ -1,8 +1,8 @@
-## MrVeggies Quick-Commerce Store
+## CrewBasket Quick-Commerce Store
 
 This portfolio project is a quick-commerce store built using Next.js, Zustand, and Firebase. It allows users to browse and purchase fresh vegetables, fruits and other daily products online. The application provides a seamless shopping experience with features such as product listing, shopping cart, and user authentication.
 
-Live Hosted - [MrVeggies Store](https://mr-veggies.vercel.app/)
+Live Hosted - [CrewBasket Store](https://mr-veggies.vercel.app/)
 
 ### Features
 
@@ -36,11 +36,11 @@ To run the application locally, follow these steps:
 
 1. Clone the repository:
    ```bash
-   git clone git@github.com:rishabhjn13/MrVeggies-QCommerceStore.git
+   git clone git@github.com:rishabhjn13/CrewBasket-QCommerceStore.git
    ```
 2. Navigate to the project directory:
    ```bash
-   cd MrVeggies-QCommerceStore
+   cd CrewBasket-QCommerceStore
    ```
 3. Install the dependencies:
    ```bash

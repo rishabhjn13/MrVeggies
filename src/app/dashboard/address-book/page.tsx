@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import AddressBookContent from './AddressBookContent';
 
 export const metadata: Metadata = {
-    title: 'Address Book - MrVeggies',
-    description: 'Manage your saved delivery addresses on MrVeggies',
+    title: 'Address Book - CrewBasket',
+    description: 'Manage your saved delivery addresses on CrewBasket',
 };
 
 export default function AddressBookPage() {

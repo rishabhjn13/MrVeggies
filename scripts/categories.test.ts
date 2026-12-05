@@ -93,7 +93,7 @@ describe("extractCategoriesFromCsv", () => {
 describe("runCategoryExtraction", () => {
   it("reads input CSV, creates output directory, and writes formatted JSON", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "mrveggies-cat-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "CrewBasket-cat-"));
     const csvPath = path.join(tmpDir, "products.csv");
     const outPath = path.join(tmpDir, "nested", "categories.json");
 

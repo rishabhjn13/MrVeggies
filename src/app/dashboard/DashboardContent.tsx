@@ -179,7 +179,7 @@ const DashboardContent = () => {
                                     {greetingLabel}
                                 </span>
                                 <h1 className={styles.greeting}>{displayName}</h1>
-                                <p className={styles.subgreeting}>Welcome to your MrVeggies account</p>
+                                <p className={styles.subgreeting}>Welcome to your CrewBasket account</p>
                             </div>
                         </div>
 
